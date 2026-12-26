@@ -1,5 +1,6 @@
-version: 2
+version: 3
 last_reviewed: "2026-12-26"
+
 policy:
   default: disabled_until_dataset_level_approval
   required_fields:
@@ -15,67 +16,84 @@ policy:
     - commercial_use
     - redistribution
     - training_use
+    - allowed_uses
     - approval_status
     - enabled_by_default
+  allowed_uses:
+    - metadata
+    - retrieval
+    - live_retrieval
+    - analytics
+    - internal_evaluation
+    - asr_experiments
+    - structured_training
+    - instruction_training
+    - llm_pretraining
   enabled_statuses:
     - approved_project_generated
     - approved_for_verified_cc_by4_catalog_items
     - approved_for_cc0_structured_data
     - approved_for_rate_limited_live_retrieval
   rules:
-    - "A hosting platform's dataset card does not override the underlying source rights."
-    - "A source is not enabled for model training merely because its API or download is free."
-    - "Record each dataset version, file hash, retrieval date, source URL, and licence before ingestion."
-    - "Disable any source with conflicting or incomplete commercial-use information."
-    - "No raw data, licensed corpora, customer data, or checkpoints may be committed to Git."
+    - "Dataset-level licence and rights review is mandatory; portal-level terms are not enough."
+    - "Free download or public access does not imply commercial model-training permission."
+    - "A hosting platform card does not override the dataset steward or underlying source rights."
+    - "Never enable a source with conflicting, non-commercial, incomplete, or unclear rights."
+    - "Record dataset version, file hash, retrieval timestamp, source URL, and licence before ingestion."
+    - "Keep raw datasets, personal data, company files, credentials, and model checkpoints out of Git."
+    - "Training/evaluation split boundaries must be recorded; evaluation-only sources cannot enter training."
+
 sources:
   - id: world-bank-wdi
     provider: World Bank Group
-    dataset_or_collection: "World Development Indicators; only individual catalog datasets explicitly marked CC BY 4.0"
+    dataset_or_collection: "Individual World Development Indicators/catalog datasets explicitly marked CC BY 4.0"
     source_url: https://datacatalog.worldbank.org/
     terms_url: https://datacatalog.worldbank.org/public-licenses
     data_type: structured_economic_indicators
     intended_use: "Business-context retrieval and numerical benchmarks for macroeconomic indicators"
-    license: "CC BY 4.0 only for World Bank-produced datasets; third-party or ODbL datasets may carry different terms"
+    license: "CC BY 4.0 only for World Bank-produced datasets; third-party and ODbL datasets may carry different terms"
     attribution: "World Bank, exact dataset title, source URL, retrieval date, and note of changes"
-    commercial_use: "Allowed for catalog datasets actually marked CC BY 4.0, subject to the dataset terms and attribution"
-    redistribution: "Allowed under CC BY 4.0 for covered datasets; other datasets require their own licence review"
-    training_use: "Structured-data examples only after the exact catalog item and licence are recorded; not broad text pretraining"
+    commercial_use: "Permitted only for the exact catalog items marked CC BY 4.0, subject to attribution and item-level conditions"
+    redistribution: "CC BY 4.0 for covered datasets; other items require their own licence review"
+    training_use: "No text pretraining; structured examples only after exact item-level review"
+    allowed_uses: ["retrieval", "analytics"]
     approval_status: approved_for_verified_cc_by4_catalog_items
-    enabled_by_default: true
-    notes: "Do not infer CC BY 4.0 from API access alone. The World Bank states that many datasets have other licences and labels them individually."
+    enabled_by_default: false
+    notes: "A catalog/API endpoint is not blanket approval. Enable only after recording the exact item and its CC BY 4.0 metadata."
 
   - id: india-ogd
     provider: Government of India Open Government Data Platform
-    dataset_or_collection: "Shareable, non-sensitive government datasets individually published under GODL-India"
+    dataset_or_collection: "Eligible shareable, non-sensitive government resources individually published under GODL-India"
     source_url: https://data.gov.in/
     terms_url: https://data.gov.in/Godl
     data_type: structured_government_data
     intended_use: "India-specific public indicators, manufacturing context, and business analytics"
-    license: "Government Open Data License - India, only where the individual resource is eligible and explicitly covered"
-    attribution: "Acknowledge the provider, source, dataset URL or DOI, and GODL-India"
-    commercial_use: "Permitted for eligible shareable non-sensitive resources subject to the licence conditions and exclusions"
+    license: "GODL-India only where the individual resource is eligible and explicitly covered"
+    attribution: "Provider, source, dataset URL/DOI, and GODL-India acknowledgement"
+    commercial_use: "Permitted for eligible shareable non-sensitive resources, subject to licence exclusions and conditions"
     redistribution: "Subject to GODL-India, resource-level conditions, privacy restrictions, and third-party rights"
     training_use: "Only after resource-level licence, privacy, and third-party-rights review"
+    allowed_uses: []
     approval_status: review_required_per_resource
     enabled_by_default: false
-    notes: "The portal's licence is not a blanket approval for every linked resource. Check the resource metadata and conditions before downloading."
+    notes: "Do not bulk-crawl. Verify every resource and its source metadata separately."
 
   - id: wikidata-structured
     provider: Wikimedia Foundation / Wikidata contributors
-    dataset_or_collection: "Wikidata main, Property, Lexeme, and EntitySchema structured data only"
+    dataset_or_collection: "Wikidata main, Property, Lexeme, and EntitySchema structured data namespaces only"
     source_url: https://www.wikidata.org/wiki/Wikidata:Database_download/en
     terms_url: https://www.wikidata.org/wiki/Wikidata:Licensing
     data_type: structured_knowledge_graph
     intended_use: "Entity resolution, country/industry/product taxonomy, and metadata enrichment"
-    license: CC0-1.0 for the covered structured-data namespaces
-    attribution: "Attribution is not required by CC0, but retain entity IDs and source URLs for provenance"
+    license: "CC0-1.0 for the named structured-data namespaces"
+    attribution: "CC0 does not require attribution; preserve entity IDs and source URLs for provenance"
     commercial_use: "Permitted for covered CC0 structured data"
-    redistribution: "Permitted under CC0 for covered structured data; do not include non-CC0 text from other namespaces"
-    training_use: "Structured entity and taxonomy tasks only; not a natural-language prose corpus"
+    redistribution: "Permitted under CC0 for covered structured data; exclude non-CC0 text namespaces"
+    training_use: "Structured taxonomy/entity tasks only; not natural-language prose pretraining"
+    allowed_uses: ["metadata", "retrieval", "analytics", "structured_training"]
     approval_status: approved_for_cc0_structured_data
     enabled_by_default: true
-    notes: "Wikidata states that structured data is CC0; text in other namespaces is CC BY-SA 4.0. Restrict extraction to the named structured-data namespaces."
+    notes: "Keep extraction strictly within the named structured-data namespaces; Wikipedia article text is not included."
 
   - id: sec-edgar-companyfacts
     provider: U.S. Securities and Exchange Commission
@@ -83,15 +101,16 @@ sources:
     source_url: https://data.sec.gov/
     terms_url: https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data
     data_type: structured_financial_facts
-    intended_use: "On-demand financial facts retrieval with issuer, accession, and filing references"
-    license: "Public API availability; no blanket licence conclusion for every filing or third-party element"
+    intended_use: "On-demand financial-facts retrieval with issuer, accession, and filing references"
+    license: "Public API availability; does not establish blanket reuse rights for every filing or third-party element"
     attribution: "SEC EDGAR entity identifier, accession/filing URL, form, and reporting period"
-    commercial_use: "Live retrieval only for the prototype; review source-specific rights before storing, redistributing, or commercial reuse"
-    redistribution: "Do not mirror filings by default; retain the minimum derived facts and original source references"
+    commercial_use: "Prototype retrieval only; review source-specific rights before storing, redistributing, or training"
+    redistribution: "Do not mirror filings by default; retain minimal derived facts and original source references"
     training_use: "Not approved for bulk language-model pretraining"
+    allowed_uses: ["live_retrieval", "analytics"]
     approval_status: approved_for_rate_limited_live_retrieval
     enabled_by_default: true
-    notes: "Send a descriptive SEC_USER_AGENT, download only needed facts, and stay comfortably below the SEC's current 10 requests/second fair-access limit."
+    notes: "Use a descriptive SEC_USER_AGENT, retrieve only required facts, and remain below the SEC's 10 requests/second fair-access limit."
 
   - id: spider-1-text-to-sql
     provider: Yale Semantic Parsing and Text-to-SQL Challenge
@@ -100,14 +119,15 @@ sources:
     terms_url: https://yale-lily.github.io/spider
     data_type: text_to_sql_benchmark
     intended_use: "Internal text-to-SQL evaluation and error analysis"
-    license: CC BY-SA 4.0 as stated by the official Spider challenge page
+    license: CC BY-SA 4.0 as stated by the official challenge site
     attribution: "Yu et al., Spider: A Large-Scale Human-Labeled Dataset for Complex and Cross-Domain Semantic Parsing"
-    commercial_use: "Benchmark access is free; do not assume that distributing model weights trained on this dataset is unrestricted"
-    redistribution: "CC BY-SA 4.0 attribution and share-alike conditions apply to covered dataset material"
-    training_use: "Not approved for training distributable model weights until licence implications are reviewed"
+    commercial_use: "Do not assume model-weight distribution is unrestricted; share-alike implications require review"
+    redistribution: "CC BY-SA attribution and share-alike terms apply to covered dataset material"
+    training_use: "Evaluation only; not approved for model training"
+    allowed_uses: ["internal_evaluation"]
     approval_status: approved_for_internal_benchmark_only
     enabled_by_default: false
-    notes: "Keep raw benchmark files outside Git. Use a held-out test split; do not mix evaluation rows into training."
+    notes: "Evaluation split only. Keep raw files outside Git and prevent evaluation leakage into training."
 
   - id: samanantar-en-ta
     provider: AI4Bharat
@@ -115,15 +135,16 @@ sources:
     source_url: https://indicnlp.ai4bharat.org/samanantar/
     terms_url: https://huggingface.co/datasets/ai4bharat/samanantar
     data_type: parallel_text_corpus
-    intended_use: "Potential English-Tamil language and translation research"
-    license: "Conflicting signals: AI4Bharat page describes CC0 packaging but Hugging Face dataset card lists CC BY-NC 4.0"
+    intended_use: "Potential English-Tamil language/translation research"
+    license: "Conflicting public signals: AI4Bharat packaging description and Hugging Face card do not agree"
     attribution: "Ramesh et al., Samanantar: The Largest Publicly Available Parallel Corpora Collection for 11 Indic Languages"
-    commercial_use: "Not approved because the public licence information conflicts and AI4Bharat states it does not own the source texts"
-    redistribution: "Do not download, redistribute, or incorporate into commercial training until the conflict is resolved in writing"
+    commercial_use: "Not approved; underlying source-text rights and conflicting licence statements remain unresolved"
+    redistribution: "Do not download, redistribute, or train until written clarification covers the exact release and source texts"
     training_use: "Blocked for this project"
+    allowed_uses: []
     approval_status: blocked_conflicting_license
     enabled_by_default: false
-    notes: "Do not silently select the more permissive licence. Revisit only if the dataset steward clarifies rights for the exact release and source texts."
+    notes: "Do not choose the more permissive interpretation without written clarification from the responsible rights holders."
 
   - id: indiccorp-tamil
     provider: AI4Bharat
@@ -132,14 +153,15 @@ sources:
     terms_url: https://indicnlp.ai4bharat.org/corpora/
     data_type: scraped_text_corpus
     intended_use: "Potential Tamil language-model pretraining"
-    license: "No clear blanket commercial-use licence identified on the official corpus page"
-    attribution: "AI4Bharat and original source publishers would need to be identified"
-    commercial_use: "Not approved; corpus is collected from thousands of news, magazine, and book sources"
-    redistribution: "Do not download or redistribute until item/source rights and corpus licence are established"
+    license: "No blanket commercial-use licence verified for the underlying collected sources"
+    attribution: "AI4Bharat and each original source publisher would need to be identified"
+    commercial_use: "Not approved; corpus includes material collected from news, magazine, and book sources"
+    redistribution: "Do not download or redistribute until source-level rights are established"
     training_use: "Blocked for this project"
+    allowed_uses: []
     approval_status: blocked_source_rights_unverified
     enabled_by_default: false
-    notes: "Public availability is not evidence that each scraped source permits commercial model training."
+    notes: "Public availability does not clear the underlying source copyrights."
 
   - id: anuvaad-en-ta
     provider: Project Anuvaad / University of Moratuwa and contributors
@@ -148,14 +170,15 @@ sources:
     terms_url: https://github.com/project-anuvaad/anuvaad-parallel-corpus
     data_type: parallel_text_corpus
     intended_use: "Potential domain-specific English-Tamil terminology evaluation"
-    license: "Repository states CC BY 4.0 for the work; underlying document rights still require verification"
-    attribution: "Anuvaad project, repository, cited authors, and original source documents as required"
-    commercial_use: "Not approved until the licence scope for underlying government reports, procurement documents, circulars, and websites is confirmed"
-    redistribution: "Do not redistribute corpus files pending rights review"
+    license: "Repository states CC BY 4.0; rights in underlying documents still require review"
+    attribution: "Anuvaad project, repository, cited authors, and original source documents"
+    commercial_use: "Not approved until licence scope of underlying government reports, procurement documents, circulars, and websites is confirmed"
+    redistribution: "Do not redistribute pending source-level rights review"
     training_use: "Blocked pending underlying-source review"
+    allowed_uses: []
     approval_status: review_required_underlying_source_rights
     enabled_by_default: false
-    notes: "Useful candidate for later review because it includes English-Tamil public-sector/domain text; repository licence alone is not assumed to clear every source document."
+    notes: "Repository-level licence is not assumed to clear every source document."
 
   - id: common-voice-ta
     provider: Mozilla Common Voice
@@ -163,15 +186,16 @@ sources:
     source_url: https://mozilladatacollective.com/datasets/cmxnvx9ma00cr06mnmt6qopxz
     terms_url: https://common-voice.github.io/common-voice-docs/en/datasets/
     data_type: speech_and_transcripts
-    intended_use: "ASR and Tamil speech/text normalization experiments only"
-    license: CC0-1.0 for the dataset release
-    attribution: "Mozilla Common Voice and release 28.0; retain dataset ID and retrieval metadata"
-    commercial_use: "CC0 permits use, but the dataset has special restrictions against speaker identification and voice cloning"
-    redistribution: "The dataset record forbids re-hosting or re-sharing the dataset"
-    training_use: "Not included in general LLM pretraining; use only for separately scoped ASR or text-normalization experiments"
+    intended_use: "Separately scoped ASR and speech-text normalization experiments only"
+    license: CC0-1.0 for the referenced release
+    attribution: "Mozilla Common Voice, release 28.0, dataset ID, and retrieval metadata"
+    commercial_use: "CC0 permits use subject to dataset-specific restrictions against speaker identification and voice cloning"
+    redistribution: "The dataset record forbids re-hosting or re-sharing"
+    training_use: "Not general LLM pretraining; ASR experiments only"
+    allowed_uses: ["asr_experiments"]
     approval_status: approved_for_asr_experiments_only
     enabled_by_default: false
-    notes: "The Tamil 28.0 release is 8.58 GB and intended for ASR. Do not upload its files to GitHub or Render."
+    notes: "The Tamil release is large and intended for ASR. Never upload or mirror its raw audio."
 
   - id: wikipedia-en-ta
     provider: Wikimedia Foundation and contributors
@@ -180,11 +204,12 @@ sources:
     terms_url: https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use
     data_type: encyclopedia_text_corpus
     intended_use: "Potential general-language corpus"
-    license: "CC BY-SA 4.0 and GFDL; page and dump terms must be followed"
-    attribution: "Wikimedia contributors, page history, and licence notices"
-    commercial_use: "Requires review of share-alike obligations and implications for a distributed model"
+    license: CC BY-SA 4.0 and GFDL; page and dump terms apply
+    attribution: "Wikimedia contributors and page history"
+    commercial_use: "Share-alike implications for a distributable model require review"
     redistribution: "Share-alike and attribution obligations apply"
     training_use: "Not approved for this project's distributable model"
+    allowed_uses: []
     approval_status: blocked_share_alike_review
     enabled_by_default: false
     notes: "No Wikipedia text is downloaded in the initial project."
@@ -196,14 +221,15 @@ sources:
     terms_url: https://stackoverflow.com/legal/terms-of-service/public
     data_type: technical_qa_corpus
     intended_use: "Potential technical Q&A research"
-    license: "CC BY-SA; exact version and terms depend on content and release"
+    license: CC BY-SA; exact version and terms depend on content and release
     attribution: "Authors and source URLs as required"
     commercial_use: "Not approved pending licence-version and share-alike review"
     redistribution: "Share-alike and attribution obligations apply"
     training_use: "Not approved for distributable model weights"
+    allowed_uses: []
     approval_status: blocked_share_alike_review
     enabled_by_default: false
-    notes: "Do not scrape the live site."
+    notes: "No live-site scraping."
 
   - id: project-gutenberg
     provider: Project Gutenberg
@@ -212,14 +238,15 @@ sources:
     terms_url: https://www.gutenberg.org/policy/license
     data_type: books_and_reference_text
     intended_use: "Potential general-language text only for individually verified public-domain works"
-    license: "Varies by book; many are US public-domain, but some are distributed with permission"
-    attribution: "Follow the exact eBook licence and trademark requirements"
-    commercial_use: "Not approved by default; non-US users must check their own country's copyright law"
-    redistribution: "Only after individual book rights and Project Gutenberg trademark requirements are checked"
+    license: "Varies by book; some works are distributed with permission"
+    attribution: "Follow each eBook licence and Project Gutenberg trademark requirements"
+    commercial_use: "Not approved by default; users outside the U.S. must also check local copyright law"
+    redistribution: "Only after book-level rights and trademark requirements are checked"
     training_use: "Not approved for automatic bulk ingestion"
+    allowed_uses: []
     approval_status: disabled_item_and_country_rights_review
     enabled_by_default: false
-    notes: "The site terms say automated bulk downloads should use mirrors, not the main site. No automated crawler will be built."
+    notes: "No automated bulk downloader will target the main website."
 
   - id: bird-text-to-sql
     provider: BIRD benchmark maintainers
@@ -227,12 +254,13 @@ sources:
     source_url: https://bird-bench.github.io/
     terms_url: https://bird-bench.github.io/
     data_type: text_to_sql_benchmark
-    intended_use: "Optional text-to-SQL research benchmark"
+    intended_use: "Optional text-to-SQL benchmark"
     license: "Dataset-specific and academic-use conditions need confirmation"
     attribution: "BIRD benchmark authors and dataset citation"
     commercial_use: "Not approved without written confirmation of applicable terms"
     redistribution: "Do not redistribute until verified"
     training_use: "Blocked"
+    allowed_uses: []
     approval_status: blocked_terms_unverified
     enabled_by_default: false
     notes: "Keep out of training and deployment until commercial-use rights are explicitly verified."
