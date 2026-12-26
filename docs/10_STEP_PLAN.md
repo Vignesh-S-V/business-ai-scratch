@@ -5,15 +5,20 @@
 - Create the FastAPI health endpoint and baseline tests.
 - Keep deployment disabled.
 
-## Step 2 — Source registry and licensing
-- Verify each candidate dataset's current licence and intended-use terms.
-- Record canonical dataset URLs, version, retrieval date and attribution.
-- Disable ambiguous sources until reviewed.
+## Step 2 — Source registry and licensing (complete)
+- Record exact source, licence/terms URL, intended use, attribution, commercial-use decision and permitted purpose.
+- Separate retrieval, analytics, evaluation, ASR and model-training permissions.
+- Block ambiguous, non-commercial, share-alike-pending and source-rights-unverified corpora.
+- Enforce the registry with `data/validate_manifest.py` and regression tests.
+- See `docs/DATA_SOURCE_DECISIONS.md` and `docs/STEP_2_COMPLETE.md`.
 
 ## Step 3 — Collect and normalize a tiny reproducible sample
-- Start with World Bank API indicators and one approved SQL benchmark.
+- Generate a small synthetic manufacturing/business corpus from original project-owned templates.
+- Retrieve a small sample of Wikidata CC0 structured entities and taxonomy data.
+- Select a specific World Bank catalog item only after its item page confirms CC BY 4.0; preserve its item-level terms and provenance.
+- Treat SEC company facts as live retrieval/analytics only, not LLM pretraining.
+- Use Spider only as an evaluation benchmark if its exact release and split are verified; do not train on it by default.
 - Add India OGD resources only after per-resource terms are recorded.
-- Preserve source metadata and hashes.
 
 ## Step 4 — Data quality and splits
 - Deduplicate exact and near-identical records.
