@@ -1,0 +1,27 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.env
+.env.*
+!.env.example
+.DS_Store
+.idea/
+.vscode/
+# Data and checkpoints never belong in Git.
+data/raw/
+data/processed/
+data/external/
+model/checkpoints/
+model/runs/
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.parquet
+*.sqlite
+*.db
+mlruns/

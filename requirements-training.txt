@@ -1,0 +1,8 @@
+# Install in a separate training environment; select a PyTorch wheel matching your CPU/CUDA setup.
+torch>=2.4
+numpy>=1.26
+PyYAML>=6.0
+tokenizers>=0.20
+polars>=1.0
+duckdb>=1.1
+datasets>=3.0

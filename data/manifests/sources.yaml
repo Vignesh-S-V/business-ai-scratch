@@ -1,0 +1,103 @@
+version: 1
+policy:
+  default: disabled_until_license_review
+  require_fields:
+    - source_url
+    - dataset_or_collection
+    - retrieved_at
+    - license
+    - attribution
+    - commercial_use
+    - redistribution
+    - approval_status
+sources:
+  - id: wikipedia-en-ta
+    provider: Wikimedia Foundation
+    dataset_or_collection: English and Tamil Wikipedia XML dumps
+    source_url: https://dumps.wikimedia.org/
+    intended_use: general-language research corpus; Tamil and English coverage
+    license: "GFDL and CC BY-SA; exact dump and content terms must be checked"
+    attribution: "Wikimedia contributors; follow Wikimedia dump licensing and attribution terms"
+    commercial_use: "Potentially permitted subject to applicable licence terms"
+    redistribution: "Share-alike and attribution obligations may apply; legal review required"
+    approval_status: review_required
+    enabled_by_default: false
+    notes: "Do not assume all pages have identical rights. Keep source and revision metadata."
+
+  - id: spider-text-to-sql
+    provider: Yale Semantic Parsing and Text-to-SQL Challenge
+    dataset_or_collection: Spider 1.0 benchmark
+    source_url: https://yale-lily.github.io/spider
+    intended_use: text-to-SQL training experiment and held-out evaluation
+    license: CC BY-SA 4.0 (as stated by the official challenge site)
+    attribution: "Yu et al., Spider: A Large-Scale Human-Labeled Dataset for Complex and Cross-Domain Semantic Parsing"
+    commercial_use: "Check the official dataset package terms and share-alike implications before commercial use"
+    redistribution: "CC BY-SA 4.0 attribution and share-alike obligations"
+    approval_status: review_required
+    enabled_by_default: false
+    notes: "Prefer using a held-out split for evaluation; do not commit raw dataset files."
+
+  - id: world-bank-open-data
+    provider: World Bank Group
+    dataset_or_collection: World Development Indicators and other catalog datasets
+    source_url: https://data.worldbank.org/
+    intended_use: macroeconomic indicators and business-context retrieval
+    license: "CC BY 4.0 is the default for World Bank-produced open datasets; verify each dataset page"
+    attribution: "World Bank; include dataset name, source URL, and licence"
+    commercial_use: "Permitted for datasets under CC BY 4.0, subject to attribution and dataset-specific terms"
+    redistribution: "CC BY 4.0 conditions; verify third-party material exclusions"
+    approval_status: approved_for_metadata_and_api_prototype
+    enabled_by_default: true
+    notes: "Use API for structured indicators; not a substitute for broad language pretraining."
+
+  - id: india-ogd
+    provider: Government of India Open Government Data Platform
+    dataset_or_collection: Shareable non-sensitive government datasets
+    source_url: https://data.gov.in/Godl
+    intended_use: India-specific public indicators and business context
+    license: Government Open Data License - India; check individual resource metadata and exclusions
+    attribution: "Acknowledge provider, source, and dataset URL/DOI as required by GODL-India"
+    commercial_use: "Permitted for eligible data subject to the GODL-India conditions"
+    redistribution: "Subject to GODL-India and third-party rights exclusions"
+    approval_status: review_required_per_resource
+    enabled_by_default: false
+    notes: "Portal availability does not mean every linked resource has identical reuse rights."
+
+  - id: sec-edgar
+    provider: U.S. Securities and Exchange Commission
+    dataset_or_collection: EDGAR company submissions and XBRL company facts APIs
+    source_url: https://www.sec.gov/edgar/sec-api-documentation
+    intended_use: live financial facts retrieval and citation; not bulk language pretraining
+    license: "Public access does not itself settle every underlying filing reuse right; review terms per use"
+    attribution: "SEC EDGAR filing/entity identifiers and filing URLs"
+    commercial_use: "Use only after checking SEC policies and rights in source filings"
+    redistribution: "Do not mirror filings by default; store minimal derived facts and source references"
+    approval_status: approved_for_rate_limited_live_retrieval
+    enabled_by_default: true
+    notes: "Respect SEC fair-access guidance and identify the application with a descriptive User-Agent."
+
+  - id: stack-exchange-dump
+    provider: Stack Exchange
+    dataset_or_collection: Public Network Creative Commons Data Dump
+    source_url: https://stackoverflow.com/legal/terms-of-service/public
+    intended_use: technical Q&A research only after licence review
+    license: CC BY-SA; version depends on content and applicable terms
+    attribution: "Attribute authors and source links as required"
+    commercial_use: "Requires licence-specific review; not enabled in initial training corpus"
+    redistribution: "Share-alike and attribution requirements apply"
+    approval_status: disabled_pending_legal_review
+    enabled_by_default: false
+    notes: "Do not scrape the live site or assume the dump has uniform rights across all historical content."
+
+  - id: bird-sql
+    provider: BIRD benchmark maintainers
+    dataset_or_collection: BIRD text-to-SQL benchmark
+    source_url: https://bird-bench.github.io/
+    intended_use: optional text-to-SQL benchmark
+    license: "Academic-use and dataset-specific conditions must be reviewed"
+    attribution: "BIRD benchmark authors and dataset citation"
+    commercial_use: "Not approved for commercial training without written confirmation of applicable terms"
+    redistribution: "Do not redistribute until verified"
+    approval_status: disabled
+    enabled_by_default: false
+    notes: "Keep out of training and deployment until commercial-use rights are explicitly verified."

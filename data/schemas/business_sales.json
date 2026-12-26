@@ -1,0 +1,20 @@
+{
+  "schema_name": "business_sales_v1",
+  "description": "Example metadata contract for a business sales dataset. Actual data is supplied by the user/company and is not included in this repository.",
+  "dimensions": {
+    "product_hierarchy": ["GroupName", "SUBGRP", "Category", "ProductName", "ItemName", "ItemCode"],
+    "geography_hierarchy": ["StateCode", "State", "AreaCode"],
+    "time": ["FYYear", "Month", "MonthNo"]
+  },
+  "measures": {
+    "QTY": {"type": "numeric", "aggregation": "sum", "description": "Sales quantity"},
+    "VALUE": {"type": "numeric", "aggregation": "sum", "description": "Sales value"}
+  },
+  "explicitly_unavailable_fields": ["transaction_date", "customer", "invoice", "cost", "profit"],
+  "rules": [
+    "Never infer absent columns.",
+    "Never label VALUE as profit or cost.",
+    "Use FYYear and MonthNo for time ordering.",
+    "Validate all requested columns against the live schema before SQL generation."
+  ]
+}
