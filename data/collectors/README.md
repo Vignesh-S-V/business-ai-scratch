@@ -1,27 +1,44 @@
-# Data collectors
+# Data collectors and sample pipeline
 
-These are small, explicit collectors for structured business-context data.
+See docs/STEP_3_GUIDE.md for complete commands.
 
-## World Bank indicators
+## Quick start
 
-```bash
-python data/collectors/world_bank_indicators.py --country IND --start 2000 --end 2025
-```
+    pip install -r requirements-data.txt
+    python -m data.pipeline.collect_step3
 
-The output is JSONL under `data/raw/` (ignored by Git). Each record carries source URL and retrieval timestamp. Check the individual dataset's licence/metadata before redistributing. The World Bank states CC BY 4.0 is the default for datasets it produces, while some datasets have different licences or third-party material.
+The default run produces synthetic textile/manufacturing sales data and normalizes it with Polars. To include the approved public structured-data samples:
 
-## SEC company facts
+    python -m data.pipeline.collect_step3 --include-public-data
 
-```bash
-# Set a descriptive app/contact User-Agent; do not put a personal secret in source code.
-export SEC_USER_AGENT="BusinessAIScratch contact@example.org"
-python data/collectors/sec_companyfacts.py --cik 320193
-```
+### World Bank WDI
 
-On Windows PowerShell use `$env:SEC_USER_AGENT = "BusinessAIScratch contact@example.org"`.
+WDI dataset ID 0037712 is explicitly marked CC BY 4.0 in the official World Bank Data Catalog. The collector uses the official Indicators API v2 and retrieves India data for a small allowlist of indicators.
 
-Respect SEC fair-access rules (currently no more than 10 requests/second across the total application). The collector fetches one CIK and should not be used as a bulk crawl. Underlying filing reuse rights must be considered separately.
+    python -m data.collectors.world_bank_indicators --country IND --start-year 2000 --end-year 2025
 
-## Deferred sources
+This dataset is enabled for analytics/retrieval only. Do not use it as broad language-model pretraining text.
 
-Wikipedia and Spider downloads are intentionally not automated in Step 1. They require a reviewed data licence record, attribution and an approved training/evaluation purpose. Never download a corpus just because it is publicly reachable.
+### Wikidata
+
+The collector obtains up to 100 country entities from the QLever-based v2 SPARQL endpoint. It retains structured entity identifiers, labels and descriptions only.
+
+    python -m data.collectors.wikidata_countries --limit 100
+
+The data is CC0 structured information. It is metadata/taxonomy, not a general-language corpus.
+
+### SEC company facts
+
+SEC remains a separate, optional live-retrieval connector. It is not downloaded by the Step 3 bulk sample pipeline and is not approved for LLM pretraining.
+
+    export SEC_USER_AGENT="BusinessAIScratch contact@example.org"
+    python -m data.collectors.sec_companyfacts --cik 320193
+
+Respect SEC fair-access rules. Review source filing rights separately.
+
+## Data safety
+
+- Raw and processed data live under Git-ignored data/raw/ and data/processed/.
+- Every data file is accompanied by a provenance JSON sidecar and SHA-256 checksum.
+- The manifest permission gate is checked before a collector runs.
+- Never commit customer/company data, personal data, credentials, raw third-party datasets or model checkpoints.

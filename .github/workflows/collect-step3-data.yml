@@ -1,0 +1,62 @@
+name: Collect Step 3 sample data
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install free data dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-data.txt
+      - name: Validate dataset permissions
+        run: python data/validate_manifest.py
+      - name: Generate, collect and normalize samples
+        run: |
+          python -m data.pipeline.collect_step3 \
+            --include-public-data \
+            --start-year 2000 \
+            --end-year 2025 \
+            --wikidata-limit 100
+      - name: Verify provenance checksums
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          sidecars = sorted(Path("data").rglob("*.manifest.json"))
+          if not sidecars:
+              raise SystemExit("No provenance sidecars were created")
+          for sidecar in sidecars:
+              metadata = json.loads(sidecar.read_text(encoding="utf-8"))
+              data_path = sidecar.with_name(metadata["file"])
+              if not data_path.is_file():
+                  raise SystemExit(f"Missing dataset file: {data_path}")
+              digest = hashlib.sha256(data_path.read_bytes()).hexdigest()
+              if digest != metadata["sha256"]:
+                  raise SystemExit(f"SHA-256 mismatch: {data_path}")
+          print(f"Verified {len(sidecars)} provenance sidecars")
+          PY
+      - name: Upload data as a temporary artifact (never commit raw datasets)
+        uses: actions/upload-artifact@v4
+        with:
+          name: business-ai-step3-sample-data
+          path: |
+            data/raw/
+            data/processed/
+          if-no-files-found: error
+          retention-days: 7
