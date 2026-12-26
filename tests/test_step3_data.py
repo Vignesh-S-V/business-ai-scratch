@@ -39,7 +39,7 @@ def test_normalizer_removes_duplicate_and_invalid_rows(tmp_path: Path) -> None:
     generate_synthetic_business_data(generated, months=1, seed=11)
     source = pl.read_csv(generated)
     duplicate = source.head(1)
-    invalid = source.head(1).with_columns(pl.lit(13).alias("MonthNo"))
+    invalid = source.head(1).with_columns(pl.lit(13, dtype=pl.Int64).alias("MonthNo"))
     messy = tmp_path / "messy.csv"
     pl.concat([source, duplicate, invalid]).write_csv(messy)
 
