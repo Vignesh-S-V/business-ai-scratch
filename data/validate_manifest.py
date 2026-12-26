@@ -67,7 +67,9 @@ def validate_manifest_data(data: Any) -> list[str]:
     else:
         enabled_statuses_set = set(enabled_statuses)
         if not enabled_statuses_set.issubset(SAFE_ENABLED_STATUSES):
-            errors.append("policy.enabled_statuses contains a status not recognised by the validator")
+            errors.append(
+                "policy.enabled_statuses contains an unrecognised approval status"
+            )
 
     sources = data.get("sources")
     if not isinstance(sources, list) or not sources:
@@ -101,7 +103,10 @@ def validate_manifest_data(data: Any) -> list[str]:
             allowed_uses_set = set(allowed_uses)
             unknown_uses = sorted(allowed_uses_set - ALLOWED_USES)
             if unknown_uses:
-                errors.append(f"{prefix}.allowed_uses contains unknown values: {', '.join(unknown_uses)}")
+                errors.append(
+                    f"{prefix}.allowed_uses contains unknown values: "
+                    f"{', '.join(unknown_uses)}"
+                )
 
         enabled = source.get("enabled_by_default")
         if not isinstance(enabled, bool):
@@ -110,7 +115,8 @@ def validate_manifest_data(data: Any) -> list[str]:
             status = source.get("approval_status")
             if status not in enabled_statuses_set or status not in SAFE_ENABLED_STATUSES:
                 errors.append(
-                    f"{prefix} is enabled but approval_status={status!r} is not in the safe allowlist"
+                    f"{prefix} is enabled but approval_status={status!r} "
+                    "is not in the safe allowlist"
                 )
             if not allowed_uses_set:
                 errors.append(f"{prefix} is enabled but allowed_uses is empty")
@@ -119,12 +125,16 @@ def validate_manifest_data(data: Any) -> list[str]:
             status = source.get("approval_status")
             if status not in TRAINING_STATUSES:
                 errors.append(
-                    f"{prefix} requests training use but approval_status={status!r} is not approved for training"
+                    f"{prefix} requests training use but approval_status={status!r} "
+                    "is not approved for training"
                 )
             training_text = str(source.get("training_use", "")).lower()
             restricted_terms = ("not approved", "blocked", "pending", "not included")
             if any(term in training_text for term in restricted_terms):
-                errors.append(f"{prefix} requests training use despite training_use describing a restriction")
+                errors.append(
+                    f"{prefix} requests training use despite training_use "
+                    "describing a restriction"
+                )
 
     return errors
 
