@@ -1,11 +1,18 @@
 import pytest
 
 torch = pytest.importorskip("torch")
-from model.src.transformer import ScratchGPT
+from model.src.transformer import ScratchGPT  # noqa: E402
 
 
 def test_scratch_model_output_and_loss_shapes() -> None:
-    model = ScratchGPT(vocab_size=128, max_seq_len=16, d_model=32, n_layers=2, n_heads=4, dropout=0.0)
+    model = ScratchGPT(
+        vocab_size=128,
+        max_seq_len=16,
+        d_model=32,
+        n_layers=2,
+        n_heads=4,
+        dropout=0.0,
+    )
     inputs = torch.randint(0, 128, (2, 8))
     targets = torch.randint(0, 128, (2, 8))
     logits, loss = model(inputs, targets)
