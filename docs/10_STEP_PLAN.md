@@ -12,13 +12,17 @@
 - Enforce the registry with `data/validate_manifest.py` and regression tests.
 - See `docs/DATA_SOURCE_DECISIONS.md` and `docs/STEP_2_COMPLETE.md`.
 
-## Step 3 — Collect and normalize a tiny reproducible sample
-- Generate a small synthetic manufacturing/business corpus from original project-owned templates.
-- Retrieve a small sample of Wikidata CC0 structured entities and taxonomy data.
-- Select a specific World Bank catalog item only after its item page confirms CC BY 4.0; preserve its item-level terms and provenance.
-- Treat SEC company facts as live retrieval/analytics only, not LLM pretraining.
-- Use Spider only as an evaluation benchmark if its exact release and split are verified; do not train on it by default.
-- Add India OGD resources only after per-resource terms are recorded.
+## Step 3 — Data collection and normalization (complete)
+- Create deterministic synthetic textile/manufacturing sales data with a fixed seed; clearly label every row synthetic.
+- Collect India World Development Indicators from the exact World Bank catalog dataset ID 0037712; use only for retrieval/analytics, never broad LLM pretraining.
+- Collect a small Wikidata structured country sample through the QLever-based v2 SPARQL endpoint; use only for metadata/taxonomy.
+- Normalize the business sales sample with Polars and write Parquet.
+- Add source permissions, timestamps, attribution, licence, row counts, file sizes and SHA-256 provenance sidecars.
+- Validate the sample collectors and normalizer with regression tests.
+- Verify all sample-file SHA-256 values in GitHub Actions and publish a 7-day artifact; do not commit raw data to Git.
+- Actual first sample: 1,440 synthetic sales rows, 130 World Bank rows, 100 Wikidata entities, and 1,440 normalized Parquet rows.
+- Latest CI: 15 tests passed; Ruff passed. Latest successful collection: `51938493597`.
+- See `docs/STEP_3_GUIDE.md` and `docs/STEP_3_COMPLETE.md`.
 
 ## Step 4 — Data quality and splits
 - Deduplicate exact and near-identical records.
@@ -45,7 +49,7 @@
 ## Step 9 — Memory, RAG and verification
 - Store facts with source-message references and explicit/unknown/corrected state.
 - Implement document chunks with file/page references.
-- Validate every returned number against tool output; abstain when facts are missing.
+- Validate every number in an answer against tool output; abstain when facts are missing.
 - Run security and prompt-injection tests.
 
 ## Step 10 — Integration and release gate

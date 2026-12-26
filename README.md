@@ -2,7 +2,7 @@
 
 A research and engineering project for a business-focused AI assistant with an independently trained small language model, deterministic analytics tools, traceable conversation memory, retrieval-augmented document search, and claim verification.
 
-> **Status:** Step 2/10 — foundation and source/licensing gate complete. Not deployed. No pretrained model weights or third-party dataset files are included.
+> **Status:** Step 3/10 — repository foundation, source/licensing gate, and first reproducible data sample are complete. Not deployed. No pretrained model weights or raw third-party dataset files are committed to Git.
 
 ## Non-negotiable design rules
 
@@ -26,7 +26,7 @@ A research and engineering project for a business-focused AI assistant with an i
 |---:|---|---|---|
 | 1 | Repository foundation, architecture, contracts, tests | App imports, health endpoint and baseline tests pass | Complete |
 | 2 | Data-source registry, license review, download manifests | Every enabled source has provenance, an approved reuse status, and explicit allowed purposes | Complete |
-| 3 | Data ingestion and normalization | Reproducible small sample is downloaded and validated | Pending |
+| 3 | Data ingestion and normalization | Reproducible sample collected; provenance checksums and CI pass | Complete |
 | 4 | Data quality, deduplication, PII filtering, train/valid/test split | Leakage and quality checks pass | Pending |
 | 5 | Tokenizer training and evaluation (Tamil/English/business/SQL) | Tokenizer metrics and sample tests documented | Pending |
 | 6 | PyTorch decoder-only Transformer from random initialization | Shape, causal-mask, loss and overfit tests pass | Pending |
@@ -36,6 +36,28 @@ A research and engineering project for a business-focused AI assistant with an i
 | 10 | Full integration, regression, load and deployment-readiness review | All release gates pass; user reviews final free-tier limitations | Pending |
 
 **Deployment rule:** no Render service is created and no deploy is triggered before Step 10 is complete.
+
+## Step 3 data sample
+
+The first successful collection run produced:
+
+| Dataset | Rows | Allowed purpose |
+|---|---:|---|
+| Synthetic textile/manufacturing sales | 1,440 | Structured business-task experiments; analytics |
+| World Bank WDI — India | 130 | Retrieval and analytics only |
+| Wikidata country entities | 100 | CC0 metadata/taxonomy |
+| Normalized synthetic sales Parquet | 1,440 | Analytics |
+
+All four data files have provenance sidecars with SHA-256 hashes. GitHub Actions verified the hashes before publishing the sample as a temporary artifact. Raw and processed datasets remain outside Git.
+
+- [Step 3 guide](docs/STEP_3_GUIDE.md)
+- [Step 3 completion record](docs/STEP_3_COMPLETE.md)
+- [Dataset source/licence decisions](docs/DATA_SOURCE_DECISIONS.md)
+- [Collection workflow](.github/workflows/collect-step3-data.yml)
+- [Latest collection run](https://github.com/Vignesh-S-V/business-ai-scratch/actions/runs/51938493597)
+- [Latest CI test run](https://github.com/Vignesh-S-V/business-ai-scratch/actions/runs/51938493586)
+
+The workflow artifact is temporary and expires on **January 2, 2027**. Download it from the collection run's **Artifacts** section. It is not a permanent data store.
 
 ## Initial local setup
 
@@ -56,6 +78,14 @@ Run tests:
 ```bash
 pip install -r requirements-dev.txt
 pytest -q
+```
+
+Run the Step 3 sample pipeline:
+
+```bash
+pip install -r requirements-data.txt
+python -m data.pipeline.collect_step3
+# Add --include-public-data to collect the approved WDI and Wikidata samples.
 ```
 
 ## Training dependencies are separate

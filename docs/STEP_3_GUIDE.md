@@ -59,3 +59,12 @@ A manual GitHub Actions workflow named **Collect Step 3 sample data** runs the s
 - Wikidata structured-data access: https://www.wikidata.org/wiki/Wikidata:Data_access
 - Wikidata SPARQL API: https://www.wikidata.org/wiki/Wikidata:SPARQL_query_service/API
 - Wikidata CC0 licensing details: https://www.wikidata.org/wiki/Wikidata:Licensing
+
+## Verified first collection run — 2026-12-26
+
+The first successful GitHub Actions sample contains 1,440 synthetic sales rows, 130 World Bank India WDI rows, 100 Wikidata country entities, and 1,440 normalized Parquet rows. Every output's SHA-256 matches its provenance sidecar.
+
+- Collection workflow: https://github.com/Vignesh-S-V/business-ai-scratch/actions/runs/51938493597
+- CI: https://github.com/Vignesh-S-V/business-ai-scratch/actions/runs/51938493586
+- Artifact name: `business-ai-step3-sample-data`
+- Artifact retention: 7 days; expires January 2, 2027.
