@@ -2,7 +2,7 @@
 
 A research and engineering project for a business-focused AI assistant with an independently trained small language model, deterministic analytics tools, traceable conversation memory, retrieval-augmented document search, and claim verification.
 
-> **Status:** Step 1/10 — foundation scaffold complete. Not deployed. No pretrained model weights are included. No third-party dataset files are committed.
+> **Status:** Step 2/10 — foundation and source/licensing gate complete. Not deployed. No pretrained model weights or third-party dataset files are included.
 
 ## Non-negotiable design rules
 
@@ -25,7 +25,7 @@ A research and engineering project for a business-focused AI assistant with an i
 | Step | Scope | Gate before moving on | Status |
 |---:|---|---|---|
 | 1 | Repository foundation, architecture, contracts, tests | App imports, health endpoint and baseline tests pass | Complete |
-| 2 | Data-source registry, license review, download manifests | Every enabled source has provenance and an approved reuse status | Pending |
+| 2 | Data-source registry, license review, download manifests | Every enabled source has provenance, an approved reuse status, and explicit allowed purposes | Complete |
 | 3 | Data ingestion and normalization | Reproducible small sample is downloaded and validated | Pending |
 | 4 | Data quality, deduplication, PII filtering, train/valid/test split | Leakage and quality checks pass | Pending |
 | 5 | Tokenizer training and evaluation (Tamil/English/business/SQL) | Tokenizer metrics and sample tests documented | Pending |
@@ -66,6 +66,8 @@ Do not install GPU/training dependencies into the lightweight API environment. S
 
 See:
 - `data/manifests/sources.yaml`
+- `data/validate_manifest.py`
+- `docs/DATA_SOURCE_DECISIONS.md`
 - `docs/DATA_POLICY.md`
 - `docs/ARCHITECTURE.md`
 
