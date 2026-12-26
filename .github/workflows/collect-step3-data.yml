@@ -2,6 +2,10 @@ name: Collect Step 3 sample data
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/step3-sample.trigger"
 
 permissions:
   contents: read
