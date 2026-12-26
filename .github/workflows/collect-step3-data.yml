@@ -47,11 +47,15 @@ jobs:
               raise SystemExit("No provenance sidecars were created")
           for sidecar in sidecars:
               metadata = json.loads(sidecar.read_text(encoding="utf-8"))
-              data_path = sidecar.with_name(metadata["file"])
+              file_name = metadata.get("file") or metadata.get("output_file")
+              expected_sha = metadata.get("sha256") or metadata.get("output_sha256")
+              if not file_name or not expected_sha:
+                  raise SystemExit(f"Missing file/hash fields in sidecar: {sidecar}")
+              data_path = sidecar.with_name(file_name)
               if not data_path.is_file():
                   raise SystemExit(f"Missing dataset file: {data_path}")
               digest = hashlib.sha256(data_path.read_bytes()).hexdigest()
-              if digest != metadata["sha256"]:
+              if digest != expected_sha:
                   raise SystemExit(f"SHA-256 mismatch: {data_path}")
           print(f"Verified {len(sidecars)} provenance sidecars")
           PY
