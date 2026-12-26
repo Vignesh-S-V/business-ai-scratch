@@ -25,7 +25,8 @@ INDICATORS = {
 def fetch_indicator(country: str, indicator: str, start: int, end: int) -> list[dict]:
     params = urlencode({"format": "json", "per_page": 200, "date": f"{start}:{end}"})
     url = f"https://api.worldbank.org/v2/country/{country}/indicator/{indicator}?{params}"
-    request = Request(url, headers={"User-Agent": "business-ai-scratch/0.1 (research data collector)"})
+    headers = {"User-Agent": "business-ai-scratch/0.1 (research data collector)"}
+    request = Request(url, headers=headers)
     with urlopen(request, timeout=30) as response:
         payload = json.load(response)
     if not isinstance(payload, list) or len(payload) < 2 or not isinstance(payload[1], list):
