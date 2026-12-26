@@ -194,7 +194,7 @@ def generate_synthetic_business_data(
             "number_of_months": months,
             "products": len(PRODUCTS),
             "state_area_pairs": len(LOCATIONS),
-            "warning": "All values are fabricated and must never be represented as real company sales.",
+            "warning": (\n                "All values are fabricated and must never be represented as real company sales."\n            ),
         },
     )
     return row_count, sidecar
