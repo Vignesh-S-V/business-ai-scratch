@@ -108,7 +108,9 @@ def normalize_business_sales(
         "license_url": source_metadata.get("license_url"),
         "attribution": source_metadata.get("attribution"),
         "intended_use": "analytics",
-        "transformation": (\n            "Polars type normalization, invalid-row removal, exact deduplication, sorting"\n        ),
+        "transformation": (
+            "Polars type normalization, invalid-row removal, exact deduplication, sorting"
+        ),
         "transformer": "data/process/normalize_business_sales.py",
         "retrieved_at": utc_now(),
         "input_file": input_path.name,
